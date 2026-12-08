@@ -991,7 +991,7 @@ impl Engine {
         Ok(response)
     }
 
-    async fn execute_governance_command(
+    pub(crate) async fn execute_governance_command(
         &self,
         command: Vec<String>,
     ) -> Result<Option<Vec<u8>>, MontycatClientError> {
