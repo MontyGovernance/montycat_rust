@@ -755,7 +755,8 @@ impl Engine {
             .await
     }
 
-    /// Lists all owners in the Montycat database.
+    /// Lists owners and their data permissions. The superowner gets every
+    /// owner; an owner gets only their own entry (server 1.3.11 and newer).
     ///
     /// # Examples
     /// ```rust, ignore
