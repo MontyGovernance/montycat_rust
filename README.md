@@ -545,6 +545,45 @@ schemas, see
 [Data-mesh governance](#data-mesh-governance-for-shared-and-multi-tenant-deployments) at
 the end of this document.
 
+Signed in as an owner, `list_owners()` returns only that owner's own entry, so an owner
+can see what they may access. An owner also sees only the stores and keyspaces they can
+reach.
+
+## 📦 Export & Import
+
+Copy a keyspace, or a whole store, between instances — for example from development to
+production. The export file is saved on your machine; the client moves it to and from
+the server for you. Requires the superowner.
+
+```rust,ignore
+use std::path::Path;
+
+// One keyspace: (keyspace, path, no_freeze, store)
+engine.export_keyspace("orders", Path::new("orders.mcx"), false, None).await?;
+// (keyspace, path, allow_dangling, store)
+production.import_keyspace("orders", Path::new("orders.mcx"), false, None).await?;
+production.import_keyspace("orders_copy", Path::new("orders.mcx"), false, None).await?;
+
+// Every keyspace of a store; a missing target store is created.
+engine.export_store(Path::new("catalog.mcx"), false, None).await?;
+production.import_store(Path::new("catalog.mcx"), false, None).await?;
+```
+
+- Records keep their keys, values, pointers, timestamps, expirations, and semantic
+  vectors, so pointers into the copied data keep working.
+- `import_store` replaces each keyspace in the file and keeps the target store's other
+  keyspaces.
+- The whole file is checked before anything changes. Pointers to records that exist
+  neither in the file nor on the target are refused; pass `allow_dangling = true` to
+  import anyway.
+- Writes to the exported keyspaces wait while an export runs; `no_freeze = true` skips
+  that and accepts a copy that may include changes made meanwhile.
+- An existing local file is never overwritten. Both sides need the same
+  `major.minor` server version. `store: None` uses the engine's store.
+
+The reply carries `count`, `bytes`, `sha256`, and the local `saved_to` path for an
+export, and `count`, `keyspaces`, and `warnings` for an import.
+
 ## Want more?
 
 ### 🧩 The Montycat Architecture

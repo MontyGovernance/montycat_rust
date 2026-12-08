@@ -755,7 +755,8 @@ impl Engine {
             .await
     }
 
-    /// Lists all owners in the Montycat database.
+    /// Lists owners and their data permissions. The superowner gets every
+    /// owner; an owner gets only their own entry (server 1.3.11 and newer).
     ///
     /// # Examples
     /// ```rust, ignore
@@ -991,7 +992,7 @@ impl Engine {
         Ok(response)
     }
 
-    async fn execute_governance_command(
+    pub(crate) async fn execute_governance_command(
         &self,
         command: Vec<String>,
     ) -> Result<Option<Vec<u8>>, MontycatClientError> {
