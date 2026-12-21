@@ -6,7 +6,7 @@ use crate::request::store_request::structure::StoreRequestClient;
 use crate::request::utis::functions::convert_custom_key;
 use crate::request::{structure::Req, utis::functions::is_custom_type};
 use crate::tools::functions::{
-    process_bulk_values, process_json_value, process_update_value, process_value,
+    process_bulk_values, process_update_value, process_value, process_write_json_value,
 };
 use crate::tools::structure::{Limit, ResultOrder};
 use crate::traits::RuntimeSchema;
@@ -466,7 +466,7 @@ impl PersistentKeyspace {
             .store
             .clone()
             .ok_or(MontycatClientError::ClientStoreNotSet)?;
-        let value_to_send: String = process_json_value(&value)?;
+        let value_to_send: String = process_write_json_value(&value)?;
 
         if let Some(custom_key_str) = &custom_key {
             key = Some(convert_custom_key(custom_key_str));
@@ -805,8 +805,8 @@ impl PersistentKeyspace {
         // record per bulk_values element (see process_bulk_values).
         let serialized_values: Vec<String> = bulk_values
             .iter()
-            .map(process_json_value)
-            .collect::<Result<Vec<String>, MontycatClientError>>()?;
+            .map(process_write_json_value)
+            .collect::<Result<_, MontycatClientError>>()?;
 
         let new_store_request: StoreRequestClient = StoreRequestClient {
             username: engine.username.clone(),

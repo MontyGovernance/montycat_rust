@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.8] - 2026-12-20
+
+### Changed
+
+- Writes (`insert_value`, `insert_custom_key_value`, `update_value`,
+  `insert_bulk`, `update_bulk`) refuse values whose JSON has a field name that
+  is empty or made only of whitespace (for example from
+  `#[serde(rename = "")]`), at any depth, with
+  `MontycatClientError::ClientGenericError` before anything is sent. Values
+  are serialized once and the JSON text is scanned. Reads and lookups are
+  unchanged. Montycat Semantic server 1.3.17 and newer refuse such writes too.
+
 ## [0.4.7] - 2026-12-08
 
 ### Added
