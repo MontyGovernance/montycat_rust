@@ -410,7 +410,11 @@ mod tests {
             json!({"x\\": "", "y": 1}),
         ] {
             let text = serde_json::to_string(&value).unwrap();
-            assert_eq!(json_has_blank_field_name(&text), has_blank_field_name(&value), "{text}");
+            assert_eq!(
+                json_has_blank_field_name(&text),
+                has_blank_field_name(&value),
+                "{text}"
+            );
         }
     }
 
