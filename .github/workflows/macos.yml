@@ -1,0 +1,39 @@
+# macOS runners are often short on GitHub, and a job is cancelled after waiting
+# 15 minutes. Kept apart from ci.yml so that it cannot hold up the main CI.
+name: macOS
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+  workflow_dispatch:
+
+# A newer push replaces a run that is still waiting for a machine.
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (macOS, Rust stable)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build
+        run: cargo build --verbose --all-features
+
+      - name: Run tests
+        run: cargo test --lib --verbose --all-features
+
+      - name: Run tests (no default features)
+        run: cargo test --lib --verbose --no-default-features
+
+      - name: Run tests (with TLS)
+        run: cargo test --lib --verbose --features tls
