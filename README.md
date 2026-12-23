@@ -485,6 +485,10 @@ carries an extra `message` field alongside the usual `status` / `payload` / `err
 Subscriptions use the **subscription port**, `engine.port + 1` by default — that is the
 second port (`21211`) published in the Docker command above.
 
+`stop.closed().await` completes when the subscription has ended, including when the server
+closed it. The client does not reconnect by itself, and changes made while disconnected are
+not replayed: subscribe again first, then re-read the data you depend on.
+
 ## 🔐 TLS
 
 TLS is behind a feature flag, so the dependency tree stays lean when you do not need it:

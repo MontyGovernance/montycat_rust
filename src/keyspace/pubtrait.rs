@@ -1516,6 +1516,9 @@ where
     /// # Returns
     ///
     /// * `Result<tokio::sync::watch::Sender<bool>, MontycatClientError>` - A sender to stop the subscription or an error.
+    ///   Its `is_closed()` / `closed().await` report when the subscription has ended, including when
+    ///   the server closed it. There is no automatic reconnect: subscribe again, then re-read the
+    ///   data, because changes made in between are not replayed.
     ///
     /// # Examples
     ///
@@ -1558,7 +1561,7 @@ where
             if key.is_some() && custom_key.is_some() {
                 return Err(MontycatClientError::ClientSelectedBothKeyAndCustomKey);
             }
-            key.or(custom_key)
+            key.or_else(|| custom_key.map(convert_custom_key))
         };
 
         let port = subscription_port.unwrap_or(engine.port + 1);

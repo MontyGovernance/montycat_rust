@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.9] - 2026-12-22
+
+### Fixed
+
+- Sending `true` on the sender returned by `subscribe` ends the subscription
+  immediately. On a quiet subscription it previously took effect only after the
+  next event arrived, keeping the task and connection open until then.
+- `subscribe` with a `custom_key` receives that key's events. The key was sent as
+  is instead of in the hashed form that inserts use, so it never matched.
+  Subscribing to a single key requires Montycat Semantic server 1.3.18 or newer.
+
 ## [0.4.8] - 2026-12-20
 
 ### Changed

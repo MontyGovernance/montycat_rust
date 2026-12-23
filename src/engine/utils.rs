@@ -257,20 +257,29 @@ async fn subscription(
         .await
         .map_err(|e| MontycatClientError::ClientEngineError(e.to_string()))?;
 
+    // Completes only on an explicit stop. A dropped sender is not one: callers
+    // may discard it and keep the subscription for the life of the program.
+    let stopped = async {
+        if let Some(stop) = stop_event
+            && stop.wait_for(|stop| *stop).await.is_ok()
+        {
+            return;
+        }
+        std::future::pending::<()>().await
+    };
+    tokio::pin!(stopped);
+
     let mut buf = vec![];
     loop {
-        if let Some(ref stop) = stop_event
-            && let Ok(true) = stop.has_changed()
-            && *stop.borrow()
-        {
-            break;
-        }
-
         buf.clear();
-        let n = reader
-            .read_until(b'\n', &mut buf)
-            .await
-            .map_err(|e| MontycatClientError::ClientEngineError(e.to_string()))?;
+        // Race the read against the stop: checking only between frames left a
+        // quiet subscription running until the next event arrived.
+        let read = tokio::select! {
+            biased;
+            _ = &mut stopped => break,
+            read = reader.read_until(b'\n', &mut buf) => read,
+        };
+        let n = read.map_err(|e| MontycatClientError::ClientEngineError(e.to_string()))?;
         if n == 0 {
             break;
         }
